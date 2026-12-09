@@ -34,6 +34,12 @@ variable "azure_policy_enabled" {
   default     = true
 }
 
+variable "monitoring_enabled" {
+  description = "Enable Container Insights (ama-logs agent) and create its Log Analytics workspace. Log Analytics bills per GB ingested."
+  type        = bool
+  default     = true
+}
+
 variable "vnet_address_space" {
   description = "Address space of the virtual network."
   type        = list(string)

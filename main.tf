@@ -22,12 +22,19 @@ resource "azurerm_subnet" "aks" {
 
 # ---------------------------------------------------------------- Monitoring
 resource "azurerm_log_analytics_workspace" "this" {
+  count = var.monitoring_enabled ? 1 : 0
+
   name                = "${var.prefix}-aks-law"
   location            = azurerm_resource_group.this.location
   resource_group_name = azurerm_resource_group.this.name
   sku                 = "PerGB2018"
   retention_in_days   = 30
   tags                = var.tags
+}
+
+moved {
+  from = azurerm_log_analytics_workspace.this
+  to   = azurerm_log_analytics_workspace.this[0]
 }
 
 # ---------------------------------------------------------------- Identity
@@ -92,8 +99,11 @@ resource "azurerm_kubernetes_cluster" "this" {
     dns_service_ip      = "172.16.0.10"
   }
 
-  oms_agent {
-    log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+  dynamic "oms_agent" {
+    for_each = var.monitoring_enabled ? [1] : []
+    content {
+      log_analytics_workspace_id = azurerm_log_analytics_workspace.this[0].id
+    }
   }
 
   tags = var.tags

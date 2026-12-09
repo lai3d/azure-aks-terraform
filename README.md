@@ -10,7 +10,7 @@ Create an AKS (Azure Kubernetes Service) cluster on Azure with Terraform.
 |---|---|
 | Resource Group | `<prefix>-aks-rg` |
 | Virtual Network + Subnet | `10.10.0.0/16`, node subnet `10.10.0.0/22` |
-| Log Analytics Workspace | Container Insights monitoring |
+| Log Analytics Workspace | Container Insights monitoring (if `monitoring_enabled`) |
 | User-Assigned Identity | Cluster control-plane identity, granted Network Contributor on the subnet |
 | AKS Cluster | Azure CNI Overlay + Cilium, OIDC / Workload Identity, Azure Policy, autoscaling |
 | User Node Pool (optional) | Created when `user_node_pool_enabled = true` |
@@ -52,6 +52,7 @@ terraform destroy
 | `kubernetes_version` | `null` | `null` uses the region's default version |
 | `sku_tier` | `Free` | `Free` / `Standard` / `Premium` |
 | `azure_policy_enabled` | `true` | Azure Policy add-on (OPA Gatekeeper); `false` removes the `gatekeeper-system` and `azure-policy` pods |
+| `monitoring_enabled` | `true` | Container Insights (`ama-logs` pods) + Log Analytics workspace; `false` removes both (saves ~300m CPU / 1.1Gi requests and ingestion cost) |
 | `system_node_vm_size` | `Standard_D2s_v6` | System node pool VM size |
 | `system_node_min_count` / `max_count` | `1` / `3` | System node pool autoscaling range |
 | `user_node_pool_enabled` | `false` | Create a workload node pool |

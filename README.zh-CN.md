@@ -10,7 +10,7 @@
 |---|---|
 | Resource Group | `<prefix>-aks-rg` |
 | Virtual Network + Subnet | `10.10.0.0/16`，节点子网 `10.10.0.0/22` |
-| Log Analytics Workspace | Container Insights 监控 |
+| Log Analytics Workspace | Container Insights 监控（`monitoring_enabled` 为 true 时） |
 | User-Assigned Identity | 集群控制面身份，并授予子网 Network Contributor |
 | AKS Cluster | Azure CNI Overlay + Cilium，OIDC / Workload Identity，Azure Policy，自动伸缩 |
 | User Node Pool (可选) | `user_node_pool_enabled = true` 时创建 |
@@ -52,6 +52,7 @@ terraform destroy
 | `kubernetes_version` | `null` | `null` 表示使用区域默认版本 |
 | `sku_tier` | `Free` | `Free` / `Standard` / `Premium` |
 | `azure_policy_enabled` | `true` | Azure Policy 插件（OPA Gatekeeper）；设为 `false` 会移除 `gatekeeper-system` 和 `azure-policy` 的 pod |
+| `monitoring_enabled` | `true` | Container Insights（`ama-logs` pod）+ Log Analytics 工作区；设为 `false` 两者都移除（省下约 300m CPU / 1.1Gi requests 和数据写入费用） |
 | `system_node_vm_size` | `Standard_D2s_v6` | 系统节点池 VM 规格 |
 | `system_node_min_count` / `max_count` | `1` / `3` | 系统节点池自动伸缩范围 |
 | `user_node_pool_enabled` | `false` | 是否创建工作负载节点池 |
