@@ -16,6 +16,7 @@ terraform validate                       # the only "test"; CI runs fmt-check + 
 # Real deploy (needs `az login` and ARM_SUBSCRIPTION_ID; az CLI may not be installed locally)
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 cp terraform.tfvars.example terraform.tfvars
+terraform init -backend-config=backend.hcl   # backend.hcl: see backend.hcl.example / bootstrap output
 terraform plan -out tfplan && terraform apply tfplan
 $(terraform output -raw get_credentials_command)
 ```
@@ -29,7 +30,7 @@ CI: `.github/workflows/terraform.yml` runs fmt-check / init / validate on push t
 - **Node pools:** the default pool `system` autoscales. When `user_node_pool_enabled = true`, the `user` pool (count-based) is created *and* the system pool flips to `only_critical_addons_enabled`, so workloads move to the user pool. `node_count` is in `ignore_changes` on both because the autoscaler owns it. `temporary_name_for_rotation` lets VM-size changes on the system pool rotate instead of forcing cluster replacement.
 - **Naming:** everything derives from `var.prefix` (`<prefix>-aks`, `<prefix>-aks-rg`, node RG `<prefix>-aks-nodes-rg`, …).
 - **Provider config:** `subscription_id` defaults to `null`, which falls back to the `ARM_SUBSCRIPTION_ID` env var (azurerm 4.x requires one or the other).
-- **State:** local by default; an `azurerm` backend block is commented out in `versions.tf`. `*.tfvars` (except `.example`), state files and `kubeconfig*` are gitignored.
+- **State:** remote `azurerm` backend (partial config in `versions.tf`, account details in gitignored `backend.hcl`), Entra ID auth only (`use_azuread_auth`; shared keys are disabled on the account, so access needs *Storage Blob Data Contributor*). The storage account is created by the separate `bootstrap/` module, which keeps its own local state and has `prevent_destroy` — never manage it from the root module. `*.tfvars`, `backend.hcl`, state and plan files, and `kubeconfig*` are gitignored.
 
 ## Conventions
 

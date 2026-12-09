@@ -8,13 +8,13 @@ terraform {
     }
   }
 
-  # Uncomment to store state remotely in Azure Storage (recommended for teams).
-  # backend "azurerm" {
-  #   resource_group_name  = "tfstate-rg"
-  #   storage_account_name = "<your-storage-account>"
-  #   container_name       = "tfstate"
-  #   key                  = "aks.terraform.tfstate"
-  # }
+  # Remote state in Azure Storage (created by ./bootstrap).
+  # resource_group_name / storage_account_name / container_name come from
+  # backend.hcl: terraform init -backend-config=backend.hcl
+  backend "azurerm" {
+    key              = "aks.terraform.tfstate"
+    use_azuread_auth = true
+  }
 }
 
 provider "azurerm" {

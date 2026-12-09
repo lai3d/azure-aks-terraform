@@ -28,7 +28,7 @@ az login
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 
 cp terraform.tfvars.example terraform.tfvars   # edit as needed
-terraform init
+terraform init -backend-config=backend.hcl   # see "Remote state" below
 terraform plan -out tfplan
 terraform apply tfplan
 
@@ -57,9 +57,20 @@ terraform destroy
 
 See [`variables.tf`](variables.tf) for the full list.
 
-## Remote state (recommended)
+## Remote state
 
-For team use, uncomment the `backend "azurerm"` block in `versions.tf` to store state in Azure Storage.
+State is stored in an Azure Storage Account (Blob container), configured as the `azurerm` backend in `versions.tf`. The account uses Entra ID auth only (shared keys disabled), blob versioning and 30-day soft delete; Terraform locks state with a blob lease.
+
+**One-time setup** (skip if the storage account already exists and you were granted access):
+
+```bash
+terraform -chdir=bootstrap init
+terraform -chdir=bootstrap apply                            # creates tfstate-rg / tfstateXXXXXXXX / tfstate
+terraform -chdir=bootstrap output -raw backend_config > backend.hcl
+terraform init -backend-config=backend.hcl
+```
+
+`bootstrap/` keeps its own small state locally and grants **Storage Blob Data Contributor** to whoever runs it. Other team members need that role on the storage account, then just copy `backend.hcl.example` to `backend.hcl` with the real account name. The storage account has `prevent_destroy`; `terraform destroy` in the root module does not touch it.
 
 ## vCPU quota
 

@@ -28,7 +28,7 @@ az login
 export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 
 cp terraform.tfvars.example terraform.tfvars   # 按需修改
-terraform init
+terraform init -backend-config=backend.hcl   # 见下方「远程状态」
 terraform plan -out tfplan
 terraform apply tfplan
 
@@ -57,9 +57,20 @@ terraform destroy
 
 完整列表见 [`variables.tf`](variables.tf)。
 
-## 远程状态（推荐）
+## 远程状态
 
-团队使用时，取消 `versions.tf` 中 `backend "azurerm"` 的注释，把 state 存到 Azure Storage。
+State 存在 Azure Storage Account（Blob 容器）里，由 `versions.tf` 中的 `azurerm` backend 配置。该存储账户只允许 Entra ID 认证（禁用共享密钥），开启了 Blob 版本控制和 30 天软删除；Terraform 通过 blob lease 加锁。
+
+**一次性初始化**（如果存储账户已存在且你已被授权，可跳过）：
+
+```bash
+terraform -chdir=bootstrap init
+terraform -chdir=bootstrap apply                            # 创建 tfstate-rg / tfstateXXXXXXXX / tfstate
+terraform -chdir=bootstrap output -raw backend_config > backend.hcl
+terraform init -backend-config=backend.hcl
+```
+
+`bootstrap/` 自己的少量 state 保存在本地，并给执行者授予 **Storage Blob Data Contributor** 角色。其他成员需要在该存储账户上拥有这个角色，然后把 `backend.hcl.example` 复制为 `backend.hcl` 并填入真实账户名即可。存储账户设置了 `prevent_destroy`，在根模块执行 `terraform destroy` 不会删除它。
 
 ## vCPU 配额
 
