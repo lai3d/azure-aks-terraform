@@ -28,6 +28,12 @@ variable "sku_tier" {
   default     = "Free"
 }
 
+variable "azure_policy_enabled" {
+  description = "Install the Azure Policy add-on (Gatekeeper) to enforce/audit Azure Policy in the cluster."
+  type        = bool
+  default     = true
+}
+
 variable "vnet_address_space" {
   description = "Address space of the virtual network."
   type        = list(string)

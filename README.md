@@ -51,6 +51,7 @@ terraform destroy
 | `location` | `southeastasia` | Azure region |
 | `kubernetes_version` | `null` | `null` uses the region's default version |
 | `sku_tier` | `Free` | `Free` / `Standard` / `Premium` |
+| `azure_policy_enabled` | `true` | Azure Policy add-on (OPA Gatekeeper); `false` removes the `gatekeeper-system` and `azure-policy` pods |
 | `system_node_vm_size` | `Standard_D2s_v6` | System node pool VM size |
 | `system_node_min_count` / `max_count` | `1` / `3` | System node pool autoscaling range |
 | `user_node_pool_enabled` | `false` | Create a workload node pool |

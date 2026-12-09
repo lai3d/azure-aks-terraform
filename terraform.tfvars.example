@@ -3,6 +3,7 @@
 prefix                 = "demo"
 location               = "southeastasia"
 sku_tier               = "Free"
+azure_policy_enabled   = true
 system_node_vm_size    = "Standard_D2s_v6"
 system_node_min_count  = 1
 system_node_max_count  = 3
