@@ -51,7 +51,7 @@ terraform destroy
 | `location` | `southeastasia` | 区域 |
 | `kubernetes_version` | `null` | `null` 表示使用区域默认版本 |
 | `sku_tier` | `Free` | `Free` / `Standard` / `Premium` |
-| `system_node_vm_size` | `Standard_D2s_v5` | 系统节点池 VM 规格 |
+| `system_node_vm_size` | `Standard_D2s_v6` | 系统节点池 VM 规格 |
 | `system_node_min_count` / `max_count` | `1` / `3` | 系统节点池自动伸缩范围 |
 | `user_node_pool_enabled` | `false` | 是否创建工作负载节点池 |
 
@@ -61,6 +61,16 @@ terraform destroy
 
 团队使用时，取消 `versions.tf` 中 `backend "azurerm"` 的注释，把 state 存到 Azure Storage。
 
+## vCPU 配额
+
+新订阅常常对**部分 VM 系列配额为 0**（例如 `Dsv5`），整个区域总共也只有约 10 个 vCPU。apply 前先检查，选一个有配额的系列作为 `*_vm_size`：
+
+```bash
+az vm list-usage -l southeastasia -o table
+```
+
+所有节点池的最大节点数 × vCPU 之和也不能超过区域 `cores` 上限。
+
 ## 费用提示
 
-默认配置（Free 控制面 + 1 台 `Standard_D2s_v5` + Log Analytics）会持续产生费用，用完请 `terraform destroy`。
+默认配置（Free 控制面 + 1 台 `Standard_D2s_v6` + Log Analytics）会持续产生费用，用完请 `terraform destroy`。

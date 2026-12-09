@@ -43,7 +43,7 @@ variable "aks_subnet_prefix" {
 variable "system_node_vm_size" {
   description = "VM size of the system node pool."
   type        = string
-  default     = "Standard_D2s_v5"
+  default     = "Standard_D2s_v6"
 }
 
 variable "system_node_min_count" {
@@ -64,7 +64,7 @@ variable "user_node_pool_enabled" {
 
 variable "user_node_vm_size" {
   type    = string
-  default = "Standard_D4s_v5"
+  default = "Standard_D4s_v6"
 }
 
 variable "user_node_min_count" {

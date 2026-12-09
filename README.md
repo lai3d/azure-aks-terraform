@@ -51,7 +51,7 @@ terraform destroy
 | `location` | `southeastasia` | Azure region |
 | `kubernetes_version` | `null` | `null` uses the region's default version |
 | `sku_tier` | `Free` | `Free` / `Standard` / `Premium` |
-| `system_node_vm_size` | `Standard_D2s_v5` | System node pool VM size |
+| `system_node_vm_size` | `Standard_D2s_v6` | System node pool VM size |
 | `system_node_min_count` / `max_count` | `1` / `3` | System node pool autoscaling range |
 | `user_node_pool_enabled` | `false` | Create a workload node pool |
 
@@ -61,6 +61,16 @@ See [`variables.tf`](variables.tf) for the full list.
 
 For team use, uncomment the `backend "azurerm"` block in `versions.tf` to store state in Azure Storage.
 
+## vCPU quota
+
+New subscriptions often have **0 quota for some VM families** (e.g. `Dsv5`) and ~10 regional vCPUs in total. Check before applying and pick a `*_vm_size` whose family has quota:
+
+```bash
+az vm list-usage -l southeastasia -o table
+```
+
+Max nodes × vCPUs across all pools must also fit the regional `cores` limit.
+
 ## Cost note
 
-The default setup (Free control plane + one `Standard_D2s_v5` node + Log Analytics) incurs ongoing charges. Run `terraform destroy` when you are done.
+The default setup (Free control plane + one `Standard_D2s_v6` node + Log Analytics) incurs ongoing charges. Run `terraform destroy` when you are done.
