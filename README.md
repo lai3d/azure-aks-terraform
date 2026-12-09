@@ -15,6 +15,11 @@ Create an AKS (Azure Kubernetes Service) cluster on Azure with Terraform.
 | AKS Cluster | Azure CNI Overlay + Cilium, OIDC / Workload Identity, Azure Policy, autoscaling |
 | User Node Pool (optional) | Created when `user_node_pool_enabled = true` |
 
+## Docs
+
+- [What runs in the cluster](docs/cluster-components.md): what each system pod does and which variable controls it
+- [Storage](docs/storage.md): StorageClasses, Azure Disk / Files CSI drivers, mapping to AWS EBS / EFS / FSx / S3
+
 ## Prerequisites
 
 - [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.6

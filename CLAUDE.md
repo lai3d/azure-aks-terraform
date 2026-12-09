@@ -34,5 +34,5 @@ CI: `.github/workflows/terraform.yml` runs fmt-check / init / validate on push t
 
 ## Conventions
 
-- Docs are English by default with a Simplified Chinese twin: `README.md` ↔ `README.zh-CN.md`, cross-linked by a language switcher on line 3. Update both when changing docs (e.g. the variables table when adding variables).
+- Docs are English by default with a Simplified Chinese twin (`README.md` ↔ `README.zh-CN.md`, `docs/*.md` ↔ `docs/*.zh-CN.md`), cross-linked by a language switcher on line 3. `docs/` explains the cluster's system pods and storage; keep it in sync when toggles or add-ons change. Update both when changing docs (e.g. the variables table when adding variables).
 - When adding variables, also add them to `terraform.tfvars.example` if user-facing.

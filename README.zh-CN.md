@@ -15,6 +15,11 @@
 | AKS Cluster | Azure CNI Overlay + Cilium，OIDC / Workload Identity，Azure Policy，自动伸缩 |
 | User Node Pool (可选) | `user_node_pool_enabled = true` 时创建 |
 
+## 文档
+
+- [集群里运行的组件](docs/cluster-components.zh-CN.md)：每个系统 pod 的作用，以及由哪个变量控制
+- [存储](docs/storage.zh-CN.md)：StorageClass、Azure Disk / Files CSI 驱动、和 AWS EBS / EFS / FSx / S3 的对应关系
+
 ## 前置条件
 
 - [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.6
