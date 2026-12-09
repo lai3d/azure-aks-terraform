@@ -42,6 +42,12 @@ Azure Monitor Agent，把数据发送到 Log Analytics 工作区。
 - 每个 pod 的 resource requests 约 150m CPU + 550Mi 内存，在小节点上占比明显。
 - Log Analytics **按写入数据量（GB）计费**，日志多的应用费用可能超过节点本身。
 - 关闭时会同时删除工作区（Azure 保留 14 天软删除期）。
+- AKS 会在资源组里创建一个 `ContainerInsights(<工作区名>)` 解决方案资源（`Microsoft.OperationsManagement/solutions`），它不归 Terraform 管理，关闭监控时**也不会被删除**，导致 `terraform destroy` 报错 "the Resource Group still contains Resources"。删掉它再重新 destroy：
+
+  ```bash
+  az resource list -g <prefix>-aks-rg -o table
+  az resource delete --ids "$(az resource list -g <prefix>-aks-rg --resource-type Microsoft.OperationsManagement/solutions --query '[].id' -o tsv)"
+  ```
 
 ## Workload Identity webhook
 

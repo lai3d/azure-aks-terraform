@@ -42,6 +42,12 @@ Azure Monitor Agent shipping data to the Log Analytics workspace.
 - Resource requests are ~150m CPU + 550Mi memory **per pod** — significant on small nodes.
 - Log Analytics bills **per GB ingested**; with chatty apps this can exceed the node cost.
 - Turning it off also deletes the workspace (soft-deleted for 14 days).
+- AKS creates a `ContainerInsights(<workspace>)` solution resource (`Microsoft.OperationsManagement/solutions`) in the resource group that Terraform doesn't manage and that is **not removed** when monitoring is turned off. `terraform destroy` then fails with "the Resource Group still contains Resources". Delete it and re-run destroy:
+
+  ```bash
+  az resource list -g <prefix>-aks-rg -o table
+  az resource delete --ids "$(az resource list -g <prefix>-aks-rg --resource-type Microsoft.OperationsManagement/solutions --query '[].id' -o tsv)"
+  ```
 
 ## Workload Identity webhook
 
